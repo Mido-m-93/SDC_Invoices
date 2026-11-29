@@ -88,6 +88,15 @@ export default function InvoicesPage() {
           filedDocument: filedMap[s.id] ?? null,
         }))
       );
+      // Keep the month dropdown's green dot in sync with what this month
+      // actually loaded — the list may have just pulled new/restored rows
+      // from Excel that the on-mount months fetch didn't know about.
+      setAvailableMonths((prev) => {
+        const has = prev.includes(month);
+        if (submissions.length > 0 && !has) return [month, ...prev].sort().reverse();
+        if (submissions.length === 0 && has) return prev.filter((m) => m !== month);
+        return prev;
+      });
     } catch (err) {
       setError(String(err));
     } finally {
